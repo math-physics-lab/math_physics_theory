@@ -1,7 +1,12 @@
 module
 
 public import Mathlib
-public import MathPhysicsTheory.SturmLiouville.Problem
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.Defs
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.ExistsSeq
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.Orthogonal
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.Proportional
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.Steklov
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.Zeros
 
 -- Linter: requires function arguments to be written in parentheses, `f (x)`.
 import MathPhysicsTheory.Linter.ArgParens
@@ -48,31 +53,12 @@ example : Eigenvalues.IsEigenvalue (dirichlet) (1) :=
 
 namespace MathPhysicsTheory.SturmLiouville.Eigenvalues
 
-/-- `X` is an eigenfunction of `P` for `λ`: a solution with parameter `λ` that is not identically
-zero on `[a, b]`. -/
-def IsEigenfunction (P : Problem) («λₙ» : ℝ) (Xₙ : ℝ → ℝ) : Prop :=
-  P.IsSolution («λₙ») (Xₙ) ∧ ∃ x ∈ Set.Icc (P.a) (P.b), Xₙ (x) ≠ 0
-
-/-- `λ` is an eigenvalue of `P`: the problem has an eigenfunction for `λ`. -/
-def IsEigenvalue (P : Problem) («λₙ» : ℝ) : Prop :=
-  ∃ Xₙ, IsEigenfunction (P) («λₙ») (Xₙ)
-
-/-- The set of eigenvalues of `P`. -/
-def eigenvalueSet (P : Problem) : Set (ℝ) :=
-  {«λₙ» | IsEigenvalue (P) («λₙ»)}
-
-/-- An eigenfunction for `λ` makes `λ` an eigenvalue. -/
-theorem isEigenvalue_of_isEigenfunction {P : Problem} {«λₙ» : ℝ} {Xₙ : ℝ → ℝ}
-    (h : IsEigenfunction (P) («λₙ») (Xₙ)) : IsEigenvalue (P) («λₙ») :=
-  ⟨Xₙ, h⟩
-
 /-- The eigenvalues of `P` form a sequence `0 ≤ λ₀ < λ₁ < ⋯` with `λₙ → +∞`. -/
 theorem exists_eigenvalue_seq (P : Problem) :
     ∃ «λₙ» : ℕ → ℝ, StrictMono («λₙ») ∧ 0 ≤ «λₙ» (0) ∧
       Filter.Tendsto («λₙ») (Filter.atTop) (Filter.atTop) ∧
-      Set.range («λₙ») = eigenvalueSet (P) := by
-  -- TODO: prove.
-  sorry
+      Set.range («λₙ») = eigenvalueSet (P) :=
+  exists_eigenvalue_seq_proof (P)
 
 /-- The eigenvalues of `P` in increasing order, `λ₀ < λ₁ < ⋯`. -/
 noncomputable def eigenvalues (P : Problem) : ℕ → ℝ :=
@@ -82,31 +68,24 @@ noncomputable def eigenvalues (P : Problem) : ℕ → ℝ :=
 eigenfunctions `Xₙ`, `Yₙ` for `λₙ` are proportional on `[a, b]`. -/
 theorem isEigenfunction_proportional (P : Problem) {«λₙ» : ℝ} {Xₙ Yₙ : ℝ → ℝ}
     (hX : IsEigenfunction (P) («λₙ») (Xₙ)) (hY : IsEigenfunction (P) («λₙ») (Yₙ)) :
-    ∃ c : ℝ, ∀ x ∈ Set.Icc (P.a) (P.b), Yₙ (x) = c * Xₙ (x) := by
-  -- TODO: prove.
-  sorry
+    ∃ c : ℝ, ∀ x ∈ Set.Icc (P.a) (P.b), Yₙ (x) = c * Xₙ (x) :=
+  isEigenfunction_proportional_proof (P) (hX) (hY)
 
 /-- Oscillation theorem: if `λ₀ < λ₁ < ⋯` are the eigenvalues of `P` in increasing order, then an
 eigenfunction `Xₙ` for `λₙ` has exactly `n` zeros in `(a, b)`. -/
 theorem isEigenfunction_zeros_encard (P : Problem) {n : ℕ} {Xₙ : ℝ → ℝ}
     (hₙ : IsEigenfunction (P) (eigenvalues (P) (n)) (Xₙ)) :
-    {x | x ∈ Set.Ioo (P.a) (P.b) ∧ Xₙ (x) = 0}.encard = n := by
-  -- TODO: prove.
-  sorry
+    {x | x ∈ Set.Ioo (P.a) (P.b) ∧ Xₙ (x) = 0}.encard = n :=
+  isEigenfunction_zeros_encard_proof (P) ((Classical.choose_spec (exists_eigenvalue_seq (P))).1)
+    ((Classical.choose_spec (exists_eigenvalue_seq (P))).2.2.2) (hₙ)
 
 /-- Eigenfunctions `Xₙ`, `Xₘ` for different eigenvalues `λₙ ≠ λₘ` are orthogonal on `[a, b]`
 with weight `w`: `∫ₐᵇ Xₙ(x) Xₘ(x) w(x) dx = 0`. -/
 theorem isEigenfunction_orthogonal (P : Problem) {«λₙ» «λₘ» : ℝ} {Xₙ Xₘ : ℝ → ℝ}
     (hₙ : IsEigenfunction (P) («λₙ») (Xₙ)) (hₘ : IsEigenfunction (P) («λₘ») (Xₘ))
     (hne : «λₙ» ≠ «λₘ») :
-    ∫ x in (P.a)..(P.b), Xₙ (x) * Xₘ (x) * P.w (x) = 0 := by
-  -- TODO: prove.
-  sorry
-
-/-- The Fourier coefficient of `f` with respect to `Xₙ`:
-`cₙ = ∫ₐᵇ f(x) Xₙ(x) w(x) dx / ∫ₐᵇ Xₙ(x)² w(x) dx`. -/
-noncomputable def fourierCoeff (P : Problem) (Xₙ : ℝ → ℝ) (f : ℝ → ℝ) : ℝ :=
-  (∫ x in (P.a)..(P.b), f (x) * Xₙ (x) * P.w (x)) / ∫ x in (P.a)..(P.b), Xₙ (x) ^ 2 * P.w (x)
+    ∫ x in (P.a)..(P.b), Xₙ (x) * Xₘ (x) * P.w (x) = 0 :=
+  isEigenfunction_orthogonal_proof (P) (hₙ) (hₘ) (hne)
 
 /-- Steklov's theorem: let `λ₀ < λ₁ < ⋯` be the eigenvalues of `P` in increasing order and `Xₙ`
 an eigenfunction for `λₙ`. If `f` is twice continuously differentiable on `[a, b]` and satisfies
@@ -115,14 +94,15 @@ uniformly on `[a, b]`. -/
 theorem steklov_expansion (P : Problem) {Xₙ : ℕ → ℝ → ℝ}
     (hₙ : ∀ n, IsEigenfunction (P) (eigenvalues (P) (n)) (Xₙ (n))) {f : ℝ → ℝ}
     (hf : ContDiffOn (ℝ) (2) (f) (Set.Icc (P.a) (P.b)))
-    (hBa : P.Ba.Satisfies (0) (f)) (hBb : P.Bb.Satisfies (0) (f)) :
+    (hBa : P.Ba.Satisfies (Set.Icc (P.a) (P.b)) (0) (f))
+    (hBb : P.Bb.Satisfies (Set.Icc (P.a) (P.b)) (0) (f)) :
     (∀ x ∈ Set.Icc (P.a) (P.b),
       Summable (fun n => |fourierCoeff (P) (Xₙ (n)) (f) * Xₙ (n) (x)|)) ∧
     TendstoUniformlyOn
       (fun N x => ∑ n ∈ Finset.range (N), fourierCoeff (P) (Xₙ (n)) (f) * Xₙ (n) (x))
-      (f) (Filter.atTop) (Set.Icc (P.a) (P.b)) := by
-  -- TODO: prove.
-  sorry
+      (f) (Filter.atTop) (Set.Icc (P.a) (P.b)) :=
+  steklov_expansion_proof (P) ((Classical.choose_spec (exists_eigenvalue_seq (P))).1)
+    ((Classical.choose_spec (exists_eigenvalue_seq (P))).2.2.2) (hₙ) (hf) (hBa) (hBb)
 
 end MathPhysicsTheory.SturmLiouville.Eigenvalues
 
