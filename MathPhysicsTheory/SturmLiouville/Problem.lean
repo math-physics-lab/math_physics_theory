@@ -14,7 +14,8 @@ A Sturm-Liouville problem on an interval `[a, b]`, with coefficients `p`, `q` an
 asks for the functions `y` and numbers `λ` with
 
 * `(p y')' + q y = -λ w y` on `[a, b]`,
-* `α₁ y(a) + β₁ y'(a) = 0` and `α₂ y(b) + β₂ y'(b) = 0`.
+* `α₁ y(a) + β₁ y'(a) = 0` and `α₂ y(b) + β₂ y'(b) = 0`, where `y'(a)` and `y'(b)` are the
+  one-sided derivatives of `y` on `[a, b]`.
 
 The coefficients satisfy, on `[a, b]`:
 
@@ -134,9 +135,12 @@ def Operator.IsSolution (L : Operator) (a b : ℝ) (w : ℝ → ℝ) («λ» : �
 namespace Problem
 
 /-- `y` solves the problem with parameter `λ`: `y` solves `L y = -λ w y` on `[a, b]` (see
-`Operator.IsSolution`), `Ba y = 0` and `Bb y = 0`. -/
+`Operator.IsSolution`), `Ba y = 0` and `Bb y = 0`, with the derivatives in the boundary conditions
+taken within `[a, b]` (one-sided, see `Robin.Operator.apply`), so only the values of `y` on
+`[a, b]` matter. -/
 def IsSolution (P : Problem) («λ» : ℝ) (y : ℝ → ℝ) : Prop :=
-  P.L.IsSolution (P.a) (P.b) (P.w) («λ») (y) ∧ P.Ba.Satisfies (0) (y) ∧ P.Bb.Satisfies (0) (y)
+  P.L.IsSolution (P.a) (P.b) (P.w) («λ») (y) ∧ P.Ba.Satisfies (Set.Icc (P.a) (P.b)) (0) (y) ∧
+    P.Bb.Satisfies (Set.Icc (P.a) (P.b)) (0) (y)
 
 /-- The trivial solution: `y = 0` solves every Sturm-Liouville problem, for every `λ`. -/
 theorem isSolution_zero (P : Problem) : ∀ «λ» : ℝ, P.IsSolution («λ») (0) := by
