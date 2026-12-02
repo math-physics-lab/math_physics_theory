@@ -223,11 +223,12 @@ theorem exists_prufer_angle {σ : ℝ} (hσ : 0 < σ) (ℓ θ₀ : ℝ) : ∃ φ
 
 /-- From a Prüfer angle `φ` back to a solution pair: with
 `ρ = exp ∫ₐˣ (σ / p - (q + ℓ w) / σ) sin φ cos φ`, the pair `u = ρ sin φ`, `v = σ ρ cos φ` solves
-`u' = v / p`, `v' = -(q + ℓ w) u`, and `ρ(a) = 1`. -/
+`u' = v / p`, `v' = -(q + ℓ w) u`, `ρ(a) = 1` and `ρ > 0`. -/
 theorem exists_isSolutionPair_of_prufer {σ ℓ : ℝ} (hσ : 0 < σ) {φ : ℝ → ℝ}
     (hφ : ∀ x ∈ Icc (P.a) (P.b),
       HasDerivWithinAt (φ) (prufer (P) (σ) (ℓ) (x) (φ (x))) (Icc (P.a) (P.b)) (x)) :
-    ∃ ρ : ℝ → ℝ, ρ (P.a) = 1 ∧ IsSolutionPair (P) (ℓ) (fun x => ρ (x) * Real.sin (φ (x)))
+    ∃ ρ : ℝ → ℝ, ρ (P.a) = 1 ∧ (∀ x, 0 < ρ (x)) ∧
+      IsSolutionPair (P) (ℓ) (fun x => ρ (x) * Real.sin (φ (x)))
       (fun x => σ * (ρ (x) * Real.cos (φ (x)))) := by
   have hab := P.a_lt_b
   set s := Icc (P.a) (P.b) with hs_def
@@ -252,7 +253,7 @@ theorem exists_isSolutionPair_of_prufer {σ ℓ : ℝ} (hσ : 0 < σ) {φ : ℝ 
     have := ((hc.integral_hasStrictDerivAt (P.a) (x)).hasDerivAt).exp
     rw [hpr_eq (x) (hx)] at this
     exact (this.congr_deriv (mul_comm (_) (_))).hasDerivWithinAt
-  refine ⟨ρ, by simp [hρ_def], fun x hx => ⟨?_, ?_⟩⟩
+  refine ⟨ρ, by simp [hρ_def], fun x => Real.exp_pos (_), fun x hx => ⟨?_, ?_⟩⟩
   · have hs := Real.sin_sq_add_cos_sq (φ (x))
     refine ((hρ (x) (hx)).mul ((hφ (x) (hx)).sin)).congr_deriv (?_)
     simp only [prufer, hR_def]
@@ -273,7 +274,7 @@ theorem mem_eigenvalueSet_of_prufer {σ ℓ : ℝ} (hσ : 0 < σ) {φ : ℝ → 
     (ha : P.Ba.α * P.L.p (P.a) * Real.sin (φ (P.a)) + P.Ba.β * (σ * Real.cos (φ (P.a))) = 0)
     (hb : P.Bb.α * P.L.p (P.b) * Real.sin (φ (P.b)) + P.Bb.β * (σ * Real.cos (φ (P.b))) = 0) :
     ℓ ∈ eigenvalueSet (P) := by
-  obtain ⟨ρ, hρa, h⟩ := exists_isSolutionPair_of_prufer (hσ) (hφ)
+  obtain ⟨ρ, hρa, -, h⟩ := exists_isSolutionPair_of_prufer (hσ) (hφ)
   refine mem_eigenvalueSet_of_isSolutionPair (h) (?_) (?_) (?_)
   · change P.Ba.α * P.L.p (P.a) * (ρ (P.a) * Real.sin (φ (P.a))) +
       P.Ba.β * (σ * (ρ (P.a) * Real.cos (φ (P.a)))) = 0
