@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import MathPhysicsTheory.SturmLiouville.Eigenvalues.GreenOperator
+public import MathPhysicsTheory.SturmLiouville.Eigenvalues.Orthogonal
 
 -- Linter: requires function arguments to be written in parentheses, `f (x)`.
 import MathPhysicsTheory.Linter.ArgParens
@@ -21,7 +22,7 @@ eigenvalue) and the Hilbert space `L²(w)`:
   `(1 + λₙ) G Xₙ = Xₙ` (`GreenPairs.op_eq_of_isEigenfunction`). By the symmetry of `G`
   (`GreenPairs.isSymmetric_opT`), `⟪h, Xₙ⟫ = (1 + λₙ) ⟪f, Xₙ⟫` and
   `Xₙ(x) = (1 + λₙ) ⟪G(x, ·), Xₙ⟫`. So with the normalized eigenfunctions `êₙ` (orthonormal by
-  `IsSolutionPair.integral_mul_eq_zero`) the terms of the series are
+  `isEigenfunction_orthogonal_proof`) the terms of the series are
   `cₙ Xₙ(x) = ⟪h, êₙ⟫ ⟪êₙ, G(x, ·)⟫`;
 * Bessel's inequality (`Orthonormal.inner_products_summable`) for `h` and for `G(x, ·)`, whose
   norm is bounded in `x` (`GreenPairs.exists_norm_kernelL2_le`), and
@@ -75,13 +76,8 @@ theorem steklov_expansion_proof (P : Problem) {«λₙ» : ℕ → ℝ} (hmono :
   -- The eigenfunctions in `L²(w)`, and their normalizations `êₙ`.
   set e : ℕ → L2w (P) := fun n => toL2 ((hₙ (n)).continuousOn) with he_def
   have he_orth : ∀ n m, n ≠ m → ⟪e (n), e (m)⟫_ℝ = 0 := fun n m hnm => by
-    obtain ⟨hpn, hna, hnb⟩ := isSolutionPair_of_isSolution ((hₙ (n)).1)
-    obtain ⟨hpm, hma, hmb⟩ := isSolutionPair_of_isSolution ((hₙ (m)).1)
-    rw [he_def, inner_toL2, ← hpn.integral_mul_eq_zero (hpm) (hna) (hma) (hnb) (hmb)
-      (hmono.injective.ne (hnm))]
-    congr 1
-    ext x
-    ring
+    rw [he_def, inner_toL2]
+    exact isEigenfunction_orthogonal_proof (P) (hₙ (n)) (hₙ (m)) (hmono.injective.ne (hnm))
   have he_ne : ∀ n, e (n) ≠ 0 := fun n h0 => by
     obtain ⟨x, hx, hXx⟩ := (hₙ (n)).2
     exact hXx (eq_zero_of_toL2_eq_zero (_) (h0) (x) (hx))
