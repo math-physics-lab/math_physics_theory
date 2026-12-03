@@ -16,7 +16,7 @@ Below any bound `M` a Sturm-Liouville problem has only finitely many eigenvalues
 * every eigenvalue has a solution pair with the boundary conditions and the fixed initial values
   `u(a) = β₁`, `v(a) = -α₁ p(a)` (`exists_isSolutionPair_normalized`);
 * solution pairs for different eigenvalues are orthogonal: `∫ₐᵇ w u₁ u₂ = 0`
-  (`IsSolutionPair.integral_mul_eq_zero`, Green's identity);
+  (`IsSolutionPair.integral_mul_eq_zero` from `SolutionPair.lean`, Green's identity);
 * for `0 ≤ μ ≤ M`, `∫ₐᵇ w u²` of a normalized pair is bounded below by a constant independent of
   `μ` (`IsSolutionPair.integral_w_sq_ge`, from the Gronwall bound from below and the Rayleigh
   inequality);
@@ -75,27 +75,6 @@ theorem exists_isSolutionPair_normalized {μ : ℝ} (hμ : μ ∈ eigenvalueSet 
     rw [hya]; field_simp
   · change F (P.a) / c = -A
     rw [hFa]; field_simp
-
-/-- Orthogonality of solution pairs for different `μ₁ ≠ μ₂` (Green's identity): the Wronskian
-`W = u₁ v₂ - u₂ v₁` has `W' = (μ₁ - μ₂) w u₁ u₂` and vanishes at `a` and `b` by the boundary
-conditions, so `∫ₐᵇ w u₁ u₂ = 0`. -/
-theorem IsSolutionPair.integral_mul_eq_zero {μ₁ μ₂ : ℝ} {u₁ v₁ u₂ v₂ : ℝ → ℝ}
-    (h₁ : IsSolutionPair (P) (μ₁) (u₁) (v₁)) (h₂ : IsSolutionPair (P) (μ₂) (u₂) (v₂))
-    (ha₁ : SatisfiesBCa (P) (u₁) (v₁)) (ha₂ : SatisfiesBCa (P) (u₂) (v₂))
-    (hb₁ : SatisfiesBCb (P) (u₁) (v₁)) (hb₂ : SatisfiesBCb (P) (u₂) (v₂)) (hne : μ₁ ≠ μ₂) :
-    ∫ x in (P.a)..(P.b), P.w (x) * u₁ (x) * u₂ (x) = 0 := by
-  have hw12 : ContinuousOn (fun x => P.w (x) * u₁ (x) * u₂ (x)) (Icc (P.a) (P.b)) :=
-    ((P.assumptions.w_continuousOn).mul (h₁.continuousOn_fst)).mul (h₂.continuousOn_fst)
-  have := integral_eq_sub_of_hasDerivWithinAt_Icc (P.a_lt_b.le)
-    (f := fun x => u₁ (x) * v₂ (x) - u₂ (x) * v₁ (x))
-    (f' := fun x => (μ₁ - μ₂) * (P.w (x) * u₁ (x) * u₂ (x))) (fun x hx => by
-      have := (((h₁ (x) (hx)).1.mul ((h₂ (x) (hx)).2)).sub
-        ((h₂ (x) (hx)).1.mul ((h₁ (x) (hx)).2)))
-      refine this.congr_deriv (?_)
-      ring) (continuousOn_const.mul (hw12))
-  rw [intervalIntegral.integral_const_mul, hb₁.wronskian (hb₂), ha₁.wronskian (ha₂),
-    sub_zero] at this
-  exact (mul_eq_zero.1 (this)).resolve_left (sub_ne_zero.2 (hne))
 
 /-- Lower bound for `∫ₐᵇ w u²`: if `p₀ ≤ p ≤ p₁`, `w ≥ w₀ > 0`, `|q + μ w| ≤ Q` and `μ ≤ M`, a
 solution pair with the boundary conditions has
