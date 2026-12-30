@@ -18,3 +18,12 @@ path = "../"
 name = "export-docs"
 root = "ExportDocs"
 supportInterpreter = true
+
+# LaTeX pretty printer (vendored, see `LeanTeX/README.md`) and our notation for it.
+[[lean_lib]]
+name = "LeanTeX"
+globs = ["LeanTeX.+"]
+
+[[lean_lib]]
+name = "DocsLatex"
+globs = ["DocsLatex.+"]

@@ -40,6 +40,19 @@ When bumping Lean/Mathlib, match `rev` in `docbuild/lakefile.toml` and
 `docbuild/lean-toolchain`, run `MATHLIB_NO_CACHE_ON_UPDATE=1 lake update doc-gen4`
 in `docbuild/`, and check the docs still render.
 
+### Notation
+
+Statements are shown as mathematics, with the Lean code behind a "Lean" toggle.
+The LaTeX comes from the notation rules in `docbuild/DocsLatex/`: `Rules.lean` for
+Mathlib and `Project.lean` for this library. A declaration that uses a Mathlib
+constant without a rule is shown as Lean code, and the docs build lists it with
+the missing constants. When adding a rule, pin its output in `Tests.lean`: a
+wrong rule would misstate theorems.
+
+The rules use [LeanTeX](https://github.com/kmill/LeanTeX), which is no longer
+updated, so a copy adapted to the current Lean is in `docbuild/LeanTeX/`
+(Apache-2.0); it may need fixes when bumping Lean.
+
 ### Notes
 
 Notes for module `A.B` go in `A/B/NOTE.md`, next to `A/B.lean`. They're shown
