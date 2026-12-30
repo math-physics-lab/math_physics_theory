@@ -2,7 +2,8 @@ name: Docs
 
 on:
   push:
-    branches: [main]
+    # TEMPORARY: publish the docs from this PR's branch. Revert before merging.
+    branches: [main, claude/relaxed-goodall-tehdlx]
   # Build (but don't deploy) on PRs, so a broken docs build is caught before merge.
   pull_request:
   workflow_dispatch:
