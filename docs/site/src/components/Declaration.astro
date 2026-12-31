@@ -1,6 +1,7 @@
 ---
-// One declaration: its signature, docstring and source link, plus the parts its kind has
-// (constructors, fields, parents, instances).
+// One declaration: its statement, docstring and source link, plus the parts its kind has
+// (constructors, fields, parents, instances). The statement is shown as mathematics, with the Lean
+// signature behind a toggle, or as the signature if it has no LaTeX.
 import {
 	constUrl,
 	instancesFor,
@@ -11,8 +12,10 @@ import {
 	type Module,
 } from '../lib/docs';
 import Code from './Code.astro';
+import Latex from './Latex.astro';
 import Markdown from './Markdown.astro';
 import Signature from './Signature.astro';
+import Statement from './Statement.astro';
 
 interface Props {
 	decl: Declaration;
@@ -25,6 +28,9 @@ const source = sourceLink(mod, decl);
 const instances = instancesFor(decl);
 const attrs = (decl.attrs ?? []).filter((a) => !['instance_reducible', 'reducible', 'inline'].includes(a));
 const fields = decl.fields ?? [];
+const latex = decl.latex;
+// Without parameters there's nothing to say about a structure besides its fields.
+const statement = latex && (latex.body.length > 0 || latex.vars?.length || latex.hyps?.length) ? latex : undefined;
 ---
 
 <article class:list={['decl', `kind-${decl.kind}`]} id={decl.name}>
@@ -34,7 +40,8 @@ const fields = decl.fields ?? [];
 		{attrs.map((a) => <span class="decl-badge">@[{a}]</span>)}
 		{source && <a class="decl-source" href={source}>source</a>}
 	</header>
-	<Signature args={decl.args} type={decl.type}><a class="decl-name" href={`#${encodeURIComponent(decl.name)}`}>{ns && <span class="decl-namespace">{ns}.</span>}<strong>{relativeName(decl.name, ns)}</strong></a></Signature>
+	{latex ? <div class="decl-title"><a class="decl-name" href={`#${encodeURIComponent(decl.name)}`}>{ns && <span class="decl-namespace">{ns}.</span>}<strong>{relativeName(decl.name, ns)}</strong></a></div> : <Signature args={decl.args} type={decl.type}><a class="decl-name" href={`#${encodeURIComponent(decl.name)}`}>{ns && <span class="decl-namespace">{ns}.</span>}<strong>{relativeName(decl.name, ns)}</strong></a></Signature>}
+	{statement && <Statement latex={statement} />}
 	{decl.doc && <Markdown markdown={decl.doc} scope={decl.name} headingShift={3} class="decl-doc" />}
 
 	{
@@ -54,7 +61,7 @@ const fields = decl.fields ?? [];
 	}
 
 	{
-		decl.ctor && (
+		decl.ctor && !latex && (
 			<div class="decl-section">
 				<h4>Constructor</h4>
 				<div class="member" id={decl.ctor.name}>
@@ -71,7 +78,7 @@ const fields = decl.fields ?? [];
 				<h4>Fields</h4>
 				{fields.map((f) => (
 					<div class:list={['member', { inherited: !f.isDirect }]} id={f.isDirect ? f.name : undefined}>
-						<Signature args={f.args} type={f.type}>{f.isDirect ? <span class="member-name">{relativeName(f.name, decl.name)}</span> : <a class="member-name" href={constUrl(f.name)} title={`Inherited: ${f.name}`}>{relativeName(f.name, namespaces(f.name)[0])}</a>}</Signature>
+						{f.latex && f.isDirect ? <div class="member-statement">{f.latex.body.map((tex, i) => <>{i > 0 && ' and '}<Latex tex={tex} /></>)}</div> : <Signature args={f.args} type={f.type}>{f.isDirect ? <span class="member-name">{relativeName(f.name, decl.name)}</span> : <a class="member-name" href={constUrl(f.name)} title={`Inherited: ${f.name}`}>{relativeName(f.name, namespaces(f.name)[0])}</a>}</Signature>}
 						{f.doc && <Markdown markdown={f.doc} scope={decl.name} headingShift={4} />}
 					</div>
 				))}
@@ -98,6 +105,17 @@ const fields = decl.fields ?? [];
 			<p class="decl-extends">
 				Instance of <a href={constUrl(decl.className)}><code>{decl.className}</code></a>
 			</p>
+		)
+	}
+
+	{
+		latex && (
+			<details class="lean">
+				<summary>Lean</summary>
+				<Signature args={decl.args} type={decl.type}><span class="member-name">{decl.name}</span></Signature>
+				{decl.ctor && <div id={decl.ctor.name}><Signature args={[]} type={decl.ctor.type}><span class="member-name">{relativeName(decl.ctor.name, ns)}</span></Signature></div>}
+				{fields.filter((f) => f.isDirect && f.latex).map((f) => <Signature args={f.args} type={f.type}><span class="member-name">{relativeName(f.name, decl.name)}</span></Signature>)}
+			</details>
 		)
 	}
 

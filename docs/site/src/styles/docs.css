@@ -400,6 +400,75 @@
 	color: #c08b5c;
 }
 
+/* Statements as mathematics, with the Lean code behind a toggle */
+
+.decl-title {
+	font-family: var(--mono);
+	font-size: 0.8em;
+	color: rgb(var(--black));
+	overflow-wrap: anywhere;
+}
+.decl-title .decl-name {
+	color: inherit;
+	text-decoration: none;
+}
+.statement {
+	margin-top: 0.6em;
+	color: rgb(var(--black));
+	font-size: 0.85em;
+}
+.statement p {
+	margin: 0.3em 0;
+}
+.statement ul {
+	margin: 0.2em 0;
+	padding-left: 1.4em;
+	list-style: none;
+}
+/* Long formulas scroll within the card. */
+.statement .katex-display {
+	margin: 0.4em 0;
+	padding: 0.25em 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+.statement li,
+.member-statement {
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+.member-statement {
+	color: rgb(var(--black));
+	font-size: 0.85em;
+}
+.statement .katex a,
+.member-statement .katex a {
+	color: inherit;
+	text-decoration: none;
+}
+.statement .katex a:hover,
+.member-statement .katex a:hover {
+	color: var(--accent);
+}
+.lean {
+	margin-top: 0.75em;
+}
+.lean summary {
+	width: fit-content;
+	color: rgb(var(--gray));
+	font-size: 0.75em;
+	cursor: pointer;
+}
+.lean summary:hover {
+	color: var(--accent);
+}
+.lean[open] {
+	padding-bottom: 0.25em;
+}
+.lean .signature {
+	margin-top: 0.4em;
+}
+
 .decl-doc {
 	margin-top: 0.75em;
 }

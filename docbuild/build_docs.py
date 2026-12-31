@@ -7,11 +7,13 @@ Mathlib, so that would mean documenting Mathlib and Lean as well. Instead,
 this script drives the doc-gen4 executable directly: it fills the doc
 database with our own modules only (skipping the linters in `EXCLUDED`), then
 `export-docs` (`ExportDocs.lean`) writes that database to JSON for the Astro
-site in `docs/site` to render.
+site in `docs/site` to render. Last, `ExportLatex.lean` renders the statements
+as LaTeX, which is added to that JSON.
 
 Output: docbuild/.lake/build/docs.json
 """
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -22,6 +24,7 @@ DOCGEN = ROOT / ".lake/packages/doc-gen4/.lake/build/bin/doc-gen4"
 BUILD_DIR = Path(".lake/build")  # relative to DOCBUILD
 DB = "api-docs.db"  # relative to BUILD_DIR
 OUTPUT = "docs.json"  # relative to BUILD_DIR
+LATEX = "latex.json"  # relative to BUILD_DIR
 LIBRARY = "MathPhysicsTheory"
 # Module prefixes left out of the docs.
 EXCLUDED = ["MathPhysicsTheory.Linter"]
@@ -62,11 +65,28 @@ def library_modules() -> list[tuple[str, str]]:
     return modules
 
 
+def add_latex() -> None:
+    """Adds the LaTeX of declarations and structure fields to the docs data."""
+    docs_file, latex_file = DOCBUILD / BUILD_DIR / OUTPUT, DOCBUILD / BUILD_DIR / LATEX
+    env = {**os.environ, "DOCS_JSON": str(docs_file), "LATEX_JSON": str(latex_file)}
+    subprocess.run(["lake", "env", "lean", "ExportLatex.lean"], cwd=DOCBUILD, check=True, env=env)
+
+    docs = json.loads(docs_file.read_text(encoding="utf-8"))
+    latex = json.loads(latex_file.read_text(encoding="utf-8"))
+    for module in docs["modules"]:
+        for member in module["members"]:
+            for info in [member, *member.get("fields", [])]:
+                if info.get("name") in latex:
+                    info["latex"] = latex[info["name"]]
+    docs_file.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+
+
 def main() -> None:
-    run("lake", "build", LIBRARY, "doc-gen4", "export-docs")
+    # `DocsLatex` includes the tests of the LaTeX notation.
+    run("lake", "build", LIBRARY, "doc-gen4", "export-docs", "DocsLatex")
 
     build_dir = DOCBUILD / BUILD_DIR
-    for path in [*build_dir.glob(DB + "*"), build_dir / OUTPUT]:
+    for path in [*build_dir.glob(DB + "*"), build_dir / OUTPUT, build_dir / LATEX]:
         path.unlink(missing_ok=True)
     # doc-gen4 doesn't create the directory it puts its database in.
     build_dir.mkdir(parents=True, exist_ok=True)
@@ -79,6 +99,7 @@ def main() -> None:
         run(*docgen("single", "--build", str(BUILD_DIR), module, DB, f"{src_url}/{file}"))
 
     run("lake", "exe", "export-docs", str(BUILD_DIR / DB), LIBRARY, str(BUILD_DIR / OUTPUT))
+    add_latex()
 
 
 if __name__ == "__main__":

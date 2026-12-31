@@ -1,0 +1,58 @@
+---
+// What a declaration says, as mathematics: "Let …. Assume …. Then …".
+import type { Latex as LatexT } from '../lib/docs';
+import Latex from './Latex.astro';
+
+interface Props {
+	latex: LatexT;
+}
+
+const { latex } = Astro.props;
+const { vars = [], hyps = [], head, relation, body } = latex;
+const conjuncts = body.map((f, i) => (i < body.length - 1 ? `${f}\\quad\\text{and}` : f));
+// With one part, a definition fits on one line; a conjunction goes below it, one line per part.
+const formulas = !head
+	? conjuncts
+	: body.length === 1
+		? [`${head} ${relation} ${body[0]}`]
+		: [`\\begin{aligned}&${[`${head} ${relation}`, ...conjuncts.map((f) => `\\quad ${f}`)].join('\\\\&')}\\end{aligned}`];
+---
+
+<div class="statement">
+	{
+		vars.length > 0 && (
+			<p>
+				Let{' '}
+				{vars.map((v, i) => (
+					<>
+						<Latex tex={v} />
+						{i < vars.length - 1 ? ', ' : '.'}
+					</>
+				))}
+			</p>
+		)
+	}
+	{
+		hyps.length === 1 && (
+			<p>
+				Assume <Latex tex={hyps[0]} />.
+			</p>
+		)
+	}
+	{
+		hyps.length > 1 && (
+			<>
+				<p>Assume</p>
+				<ul>
+					{hyps.map((h) => (
+						<li>
+							<Latex tex={h} />
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+	{!head && hyps.length > 0 && body.length > 0 && <p>Then</p>}
+	{formulas.map((f) => <Latex tex={f} display />)}
+</div>

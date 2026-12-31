@@ -1,0 +1,13 @@
+---
+// A LaTeX formula, inline or displayed.
+import { renderLatex } from '../lib/latex';
+
+interface Props {
+	tex: string;
+	display?: boolean;
+}
+
+const { tex, display = false } = Astro.props;
+---
+
+<Fragment set:html={renderLatex(tex, display)} />

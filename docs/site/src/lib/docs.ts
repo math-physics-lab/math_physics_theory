@@ -26,6 +26,17 @@ export interface Arg {
 	implicit: boolean;
 }
 
+/** A statement as LaTeX, see `docbuild/DocsLatex/Export.lean`. */
+export interface Latex {
+	vars?: string[];
+	hyps?: string[];
+	/** For a definition: what it defines, and `:=` or `:\Longleftrightarrow`. */
+	head?: string;
+	relation?: string;
+	/** Formulas joined by "and". */
+	body: string[];
+}
+
 /** What declarations, constructors and structure fields have in common. */
 export interface Info {
 	name: string;
@@ -36,6 +47,8 @@ export interface Info {
 	endLine: number;
 	attrs?: string[];
 	sorried?: boolean;
+	/** Missing if part of the statement has no LaTeX notation. */
+	latex?: Latex;
 }
 
 export type Kind = 'axiom' | 'theorem' | 'opaque' | 'def' | 'instance' | 'inductive' | 'structure' | 'class';
