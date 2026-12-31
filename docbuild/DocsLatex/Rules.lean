@@ -75,14 +75,14 @@ def isSequence (name : String) (type : Expr) : MetaM Bool := do
   return type.isForall && type.bindingDomain!.isConstOf ``Nat
 
 /-- The symbol for `name : type` applied to `args`. For a sequence `Xₙ`, the first argument
-replaces the index, `X_k(x)`, and the sequence itself is `(X_n)_n`. -/
+replaces the index, `X_k(x)`, and the sequence itself is `{X_n}_{n ∈ ℕ}`. -/
 def symbolApp (name : String) (type : Expr) (subs : List String) (args : Array Expr) :
     LatexPrinterM LatexData := do
   if ← isSequence name type then
     let (base, index) := splitSubscript name
     if h : 0 < args.size then
       return applyTo (symbol base (subs ++ [← tex args[0]])) (← (args.extract 1 args.size).mapM latexPP)
-    return .atomString ("(" ++ (symbol base (subs ++ [index])).latex.1 ++ ")_{" ++ index ++ "}")
+    return .atomString ("\\{" ++ (symbol base (subs ++ [index])).latex.1 ++ "\\}_{" ++ index ++ " \\in \\mathbb{N}}")
   return applyTo (symbol name subs) (← args.mapM latexPP)
 
 latex_pp_rules (kind := fvar)

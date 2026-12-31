@@ -51,7 +51,7 @@ elab "#tex " bs:bracketedBinder* " => " e:term : command =>
 /-! Sequences and names -/
 /-- info: X_{k}(x) -/
 #guard_msgs in #tex (Xₙ : ℕ → ℝ → ℝ) (k : ℕ) (x : ℝ) => Xₙ k x
-/-- info: (X_{n})_{n} -/
+/-- info: \{X_{n}\}_{n \in \mathbb{N}} -/
 #guard_msgs in #tex (Xₙ : ℕ → ℝ → ℝ) => Xₙ
 /-- info: X_{n}(x) -/
 #guard_msgs in #tex (Xₙ : ℝ → ℝ) (x : ℝ) => Xₙ x

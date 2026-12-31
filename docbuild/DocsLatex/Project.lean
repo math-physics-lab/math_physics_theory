@@ -117,7 +117,7 @@ latex_pp_app_rules (const := Eigenvalues.eigenvalues)
 latex_pp_app_rules (const := Eigenvalues.eigenvalues)
   | _, #[P] => do
     let sym := link ``Eigenvalues.eigenvalues "\\lambda_{n}"
-    return .atomString ("(" ++ sym ++ "(" ++ (← tex P) ++ "))_{n \\in \\mathbb{N}}")
+    return .atomString ("\\{" ++ sym ++ "(" ++ (← tex P) ++ ")\\}_{n \\in \\mathbb{N}}")
 latex_pp_app_rules (const := Eigenvalues.eigenvalueSet)
   | _, #[P] => return applyTo (.atomString (link ``Eigenvalues.eigenvalueSet "\\Lambda")) #[← latexPP P]
 latex_pp_app_rules (const := Eigenvalues.fourierCoeff)
