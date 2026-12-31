@@ -312,13 +312,14 @@ latex_pp_app_rules (const := Finset.sum)
 
 /-! ### Calculus -/
 
-/-- Integrals end with `dx`, so they only need parentheses inside products. -/
+/-- Integrals end with `dx`, so they only need parentheses inside products. `\displaystyle` keeps the
+sign full size in fractions and running text; `\mathop` limits it to the sign. -/
 def integralTex (sign : String) (f : Expr) (measure : String → LatexPrinterM String) :
     LatexPrinterM LatexData :=
   withBindingBodyUnusedName' f `x fun name body => do
     let body := ((← latexPP body.headBeta).protect 65).latex.1
     let d ← measure (nameTex name)
-    return (LatexData.atomString (sign ++ " " ++ body ++ "\\," ++ d)).bigger 1
+    return (LatexData.atomString ("\\mathop{\\displaystyle" ++ sign ++ "} " ++ body ++ "\\," ++ d)).bigger 1
       |>.resetBP .Infinity (.NonAssoc 70)
 
 latex_pp_app_rules (const := intervalIntegral)
