@@ -26,7 +26,7 @@ export interface Arg {
 	implicit: boolean;
 }
 
-/** A statement as LaTeX, see `docbuild/DocsLatex/Export.lean`. */
+/** A statement as LaTeX, see `docbuild/DocsLatex/Export.lean`. Long formulas have several lines. */
 export interface Latex {
 	vars?: string[];
 	hyps?: string[];

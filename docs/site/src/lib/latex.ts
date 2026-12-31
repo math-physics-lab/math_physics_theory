@@ -10,9 +10,14 @@ function escapeAttribute(s: string): string {
 	return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
-/** Renders `tex` to HTML. Invalid LaTeX fails the build. */
+/** Left-aligned lines. */
+export function alignLines(lines: string[]): string {
+	return `\\begin{aligned}&${lines.join('\\\\&')}\\end{aligned}`;
+}
+
+/** Renders `tex`, which can have several lines, to HTML. Invalid LaTeX fails the build. */
 export function renderLatex(tex: string, displayMode = false): string {
-	const html = katex.renderToString(tex, {
+	const html = katex.renderToString(tex.includes('\n') ? alignLines(tex.split('\n')) : tex, {
 		displayMode,
 		throwOnError: true,
 		strict: 'error',

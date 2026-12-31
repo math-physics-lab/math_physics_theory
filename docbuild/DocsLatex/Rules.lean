@@ -128,8 +128,10 @@ def memOf? (x : Expr) (p : Expr) : Option Expr :=
 def quantifier (q : String) (dom : LatexData) (body : LatexData) : LatexData :=
   (q ++ "\\, " ++ dom ++ ",\\ " ++ body).resetBP (.Infinity) (.NonAssoc 0)
 
-/-- `∀`, with `∀ x ∈ s` for bounded quantifiers and equal types grouped. -/
-partial def forallTex (e : Expr) (names : Array String := #[]) : LatexPrinterM LatexData := do
+/-- Takes `∀ x, p` apart, with `∀ x ∈ s` for bounded quantifiers and equal types grouped: gives `k`
+the LaTeX of `x ∈ s` and the expression `p`. -/
+partial def forallParts (e : Expr) (k : LatexData → Expr → LatexPrinterM α)
+    (names : Array String := #[]) : LatexPrinterM α := do
   withBindingBodyUnusedName e fun name body => do
     let names := names.push (nameTex name)
     let x := (← getLCtx).lastDecl.get!.toExpr
@@ -138,10 +140,10 @@ partial def forallTex (e : Expr) (names : Array String := #[]) : LatexPrinterM L
       if let some s := memOf? x body.bindingDomain! then
         if names.size == 1 then
           let dom : LatexData := .ofString (names[0]! ++ " \\in " ++ (← tex s))
-          return quantifier "\\forall" dom (← latexPP body.bindingBody!)
+          return ← k dom body.bindingBody!
     if body.isForall && !body.isArrow && body.bindingDomain! == type then
-      unless ← nextIsBounded body do return ← forallTex body names
-    return quantifier "\\forall" (← typing names type) (← latexPP body)
+      unless ← nextIsBounded body do return ← forallParts body k names
+    k (← typing names type) body
 where
   /-- Whether `e = ∀ y, y ∈ s → …`, which has its own form. -/
   nextIsBounded (e : Expr) : LatexPrinterM Bool :=
@@ -149,15 +151,25 @@ where
       let y := (← getLCtx).lastDecl.get!.toExpr
       return body.isArrow && (memOf? y body.bindingDomain!).isSome
 
+/-- Whether `e` is `∀ x, p`, and not an implication or a type. -/
+def isQuantifiedForall (e : Expr) : MetaM Bool := do
+  unless e.isForall do return false
+  unless ← isProp e do return false
+  return !(e.isArrow && (← isProp e.bindingDomain!))
+
+def forallTex (e : Expr) : LatexPrinterM LatexData :=
+  forallParts e fun dom body => return quantifier "\\forall" dom (← latexPP body)
+
 latex_pp_rules (kind := forallE) | e => do
-  unless ← isProp e do failure
-  if e.isArrow && (← isProp e.bindingDomain!) then failure
+  unless ← isQuantifiedForall e do failure
   -- A proof the body depends on, or an instance: not something to quantify over in a formula.
   if ← isProp e.bindingDomain! then markUnsupported `proofBinder
   if e.bindingInfo!.isInstImplicit then markUnsupported `instBinder
   forallTex e
 
-partial def existsTex (p : Expr) (names : Array String := #[]) : LatexPrinterM LatexData := do
+/-- `forallParts` for `∃ x, p x`. -/
+partial def existsParts (p : Expr) (k : LatexData → Expr → LatexPrinterM α)
+    (names : Array String := #[]) : LatexPrinterM α := do
   withBindingBodyUnusedName' p `x fun name body => do
     let names := names.push (nameTex name)
     let x := (← getLCtx).lastDecl.get!.toExpr
@@ -166,18 +178,18 @@ partial def existsTex (p : Expr) (names : Array String := #[]) : LatexPrinterM L
     if names.size == 1 then
       if let mkAppN (.const ``And _) #[m, rest] := body then
         if let some s := memOf? x m then
-          return quantifier "\\exists" (.ofString (names[0]! ++ " \\in " ++ (← tex s))) (← latexPP rest)
+          return ← k (.ofString (names[0]! ++ " \\in " ++ (← tex s))) rest
     if let mkAppN (.const ``Exists _) #[type', .lam n d b bi] := body then
       if type' == type && !(memBody (.lam n d b bi)) then
-        return ← existsTex (.lam n d b bi) names
-    return quantifier "\\exists" (← typing names type) (← latexPP body)
+        return ← existsParts (.lam n d b bi) k names
+    k (← typing names type) body
 where
   memBody : Expr → Bool
     | .lam _ _ (mkAppN (.const ``And _) #[mkAppN (.const ``Membership.mem _) #[_, _, _, _, .bvar 0], _]) _ => true
     | _ => false
 
 latex_pp_app_rules (const := Exists)
-  | _, #[_, p] => existsTex p
+  | _, #[_, p] => existsParts p fun dom body => return quantifier "\\exists" dom (← latexPP body)
 
 def_latex_binop And " \\ \\text{and}\\  " 35 .right
 def_latex_binop Or " \\ \\text{or}\\  " 30 .right
