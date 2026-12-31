@@ -59,9 +59,9 @@ elab "#tex " bs:bracketedBinder* " => " e:term : command =>
 #guard_msgs in #tex (u₁ : ℕ → ℝ) (k : ℕ) => u₁ k
 
 /-! Calculus -/
-/-- info: \mathop{\displaystyle\int_{a}^{b}} f(x) \cdot g(x)\,dx -/
+/-- info: \mathop{\displaystyle\int\limits_{a}^{b}} f(x) \cdot g(x)\,dx -/
 #guard_msgs in #tex (f g : ℝ → ℝ) (a b : ℝ) => ∫ x in a..b, f x * g x
-/-- info: \left(\mathop{\displaystyle\int_{a}^{b}} (f(x) + g(x))\,dx\right) \cdot c -/
+/-- info: \left(\mathop{\displaystyle\int\limits_{a}^{b}} (f(x) + g(x))\,dx\right) \cdot c -/
 #guard_msgs in #tex (f g : ℝ → ℝ) (a b c : ℝ) => (∫ x in a..b, f x + g x) * c
 /-- info: f''(x) -/
 #guard_msgs in #tex (f : ℝ → ℝ) (x : ℝ) => deriv (deriv f) x

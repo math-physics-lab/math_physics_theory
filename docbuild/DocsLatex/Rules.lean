@@ -324,7 +324,7 @@ def integralTex (sign : String) (f : Expr) (measure : String → LatexPrinterM S
 
 latex_pp_app_rules (const := intervalIntegral)
   | _, #[_, _, _, f, a, b, mkAppN (.const ``MeasureTheory.MeasureSpace.volume _) #[_, _]] => do
-    integralTex ("\\int_{" ++ (← tex a) ++ "}^{" ++ (← tex b) ++ "}") f fun x => return "d" ++ x
+    integralTex ("\\int\\limits_{" ++ (← tex a) ++ "}^{" ++ (← tex b) ++ "}") f fun x => return "d" ++ x
 latex_pp_app_rules (const := MeasureTheory.integral)
   | _, #[_, _, _, _, _, μ, f] =>
     integralTex "\\int" f fun x => return "d" ++ (← tex μ) ++ "(" ++ x ++ ")"
