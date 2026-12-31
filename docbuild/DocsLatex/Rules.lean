@@ -124,8 +124,9 @@ def memOf? (x : Expr) (p : Expr) : Option Expr :=
     if y == x && !s.containsFVar x.fvarId! then some s else none
   | _ => none
 
+/-- `q dom, body`. TeX ignores the space after `\exists`, so `\,` adds a visible one. -/
 def quantifier (q : String) (dom : LatexData) (body : LatexData) : LatexData :=
-  (q ++ " " ++ dom ++ ",\\ " ++ body).resetBP (.Infinity) (.NonAssoc 0)
+  (q ++ "\\, " ++ dom ++ ",\\ " ++ body).resetBP (.Infinity) (.NonAssoc 0)
 
 /-- `∀`, with `∀ x ∈ s` for bounded quantifiers and equal types grouped. -/
 partial def forallTex (e : Expr) (names : Array String := #[]) : LatexPrinterM LatexData := do

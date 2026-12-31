@@ -29,13 +29,13 @@ elab "#tex " bs:bracketedBinder* " => " e:term : command =>
 #guard_msgs in #tex (a b : ℝ) (f : ℝ → ℝ) => {x | x ∈ Set.Ioo a b ∧ f x = 0}
 
 /-! Quantifiers: bounds, grouping and scope -/
-/-- info: \forall x \in s,\ 0 < x -/
+/-- info: \forall\, x \in s,\ 0 < x -/
 #guard_msgs in #tex (s : Set ℝ) => ∀ x ∈ s, 0 < x
-/-- info: \exists x \in s,\ 0 < x -/
+/-- info: \exists\, x \in s,\ 0 < x -/
 #guard_msgs in #tex (s : Set ℝ) => ∃ x ∈ s, 0 < x
-/-- info: \forall x, y \in \mathbb{R},\ x < y -/
+/-- info: \forall\, x, y \in \mathbb{R},\ x < y -/
 #guard_msgs in #tex => ∀ x y : ℝ, x < y
-/-- info: (\forall x \in \mathbb{R},\ 0 < x) \ \text{and}\  p -/
+/-- info: (\forall\, x \in \mathbb{R},\ 0 < x) \ \text{and}\  p -/
 #guard_msgs in #tex (p : Prop) => (∀ x : ℝ, 0 < x) ∧ p
 /-- info: (p \implies q) \implies r -/
 #guard_msgs in #tex (p q r : Prop) => (p → q) → r
