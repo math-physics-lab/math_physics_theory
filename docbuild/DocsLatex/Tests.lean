@@ -1,4 +1,4 @@
-import DocsLatex.Export
+import DocsLatex.Project
 
 /-!
 # Tests for the LaTeX notation
@@ -94,23 +94,3 @@ info: \href{decl:MathPhysicsTheory.SturmLiouville.Eigenvalues.eigenvalues}{\lamb
 /-! No rule: reported, however deep it is -/
 /-- info: no rule: [Nat.gcd] -/
 #guard_msgs in #tex (a b c : ℕ) => ∀ x : ℕ, x + Nat.gcd a b = c
-
-/-! Long quantified statements get a line for each condition -/
-/-- `#layout vars => p` prints the lines of `p` as in the docs. -/
-elab "#layout " bs:bracketedBinder* " => " e:term : command =>
-  Command.runTermElabM fun _ => Term.elabBinders bs fun _ => do
-    let e ← instantiateMVars (← Term.elabTermAndSynthesize e none)
-    match ← supported (propTex e) with
-    | .ok tex => logInfo tex
-    | .error missing => logInfo m!"no rule: {missing.toList}"
-
-/-- info: \exists\, x \in \mathbb{R},\ 0 < x \ \text{and}\  x < a -/
-#guard_msgs in #layout (a : ℝ) => ∃ x : ℝ, 0 < x ∧ x < a
-/--
-info: \exists\, x \in \mathbb{R},
-\quad (\forall\, y \in \mathbb{R},\ f(x) < f(y) \ \text{and}\  g(x) < g(y))\quad\text{and}
-\quad (f(x) = 0 \ \text{or}\  g(x) = 0)\quad\text{and}
-\quad f(x) + g(x) + a < f(a) + g(a) + x
--/
-#guard_msgs in #layout (a : ℝ) (f g : ℝ → ℝ) => ∃ x : ℝ, (∀ y, f x < f y ∧ g x < g y) ∧
-  (f x = 0 ∨ g x = 0) ∧ f x + g x + a < f a + g a + x

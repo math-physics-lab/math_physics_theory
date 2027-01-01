@@ -1,7 +1,6 @@
 ---
 // What a declaration says, as mathematics: "Let …. Assume …. Then …".
 import type { Latex as LatexT } from '../lib/docs';
-import { alignLines } from '../lib/latex';
 import Latex from './Latex.astro';
 
 interface Props {
@@ -11,13 +10,12 @@ interface Props {
 const { latex } = Astro.props;
 const { vars = [], hyps = [], head, relation, body } = latex;
 const conjuncts = body.map((f, i) => (i < body.length - 1 ? `${f}\\quad\\text{and}` : f));
-// With one part, a definition fits on one line; a conjunction, or a part with several lines, goes
-// below it.
+// With one part, a definition fits on one line; a conjunction goes below it, one line per part.
 const formulas = !head
 	? conjuncts
-	: body.length === 1 && !body[0].includes('\n')
+	: body.length === 1
 		? [`${head} ${relation} ${body[0]}`]
-		: [alignLines([`${head} ${relation}`, ...conjuncts.flatMap((f) => f.split('\n')).map((f) => `\\quad ${f}`)])];
+		: [`\\begin{aligned}&${[`${head} ${relation}`, ...conjuncts.map((f) => `\\quad ${f}`)].join('\\\\&')}\\end{aligned}`];
 ---
 
 <div class="statement">
