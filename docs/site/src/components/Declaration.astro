@@ -1,5 +1,5 @@
 ---
-// One declaration: its statement, docstring and source link, plus the parts its kind has
+// One declaration: its docstring, statement and source link, plus the parts its kind has
 // (constructors, fields, parents, instances). The statement is shown as mathematics, with the Lean
 // signature behind a toggle, or as the signature if it has no LaTeX.
 import {
@@ -41,8 +41,8 @@ const statement = latex && (latex.body.length > 0 || latex.vars?.length || latex
 		{source && <a class="decl-source" href={source}>source</a>}
 	</header>
 	{latex ? <div class="decl-title"><a class="decl-name" href={`#${encodeURIComponent(decl.name)}`}>{ns && <span class="decl-namespace">{ns}.</span>}<strong>{relativeName(decl.name, ns)}</strong></a></div> : <Signature args={decl.args} type={decl.type}><a class="decl-name" href={`#${encodeURIComponent(decl.name)}`}>{ns && <span class="decl-namespace">{ns}.</span>}<strong>{relativeName(decl.name, ns)}</strong></a></Signature>}
+	{decl.doc && <Markdown markdown={decl.doc} scope={decl.name} headingShift={3} class="doc-comment" />}
 	{statement && <Statement latex={statement} />}
-	{decl.doc && <Markdown markdown={decl.doc} scope={decl.name} headingShift={3} class="decl-doc" />}
 
 	{
 		decl.parents && decl.parents.length > 0 && (
@@ -66,7 +66,7 @@ const statement = latex && (latex.body.length > 0 || latex.vars?.length || latex
 				<h4>Constructor</h4>
 				<div class="member" id={decl.ctor.name}>
 					<Signature args={[]} type={decl.ctor.type}><span class="member-name">{relativeName(decl.ctor.name, ns)}</span></Signature>
-					{decl.ctor.doc && <Markdown markdown={decl.ctor.doc} scope={decl.name} headingShift={4} />}
+					{decl.ctor.doc && <Markdown markdown={decl.ctor.doc} scope={decl.name} headingShift={4} class="doc-comment" />}
 				</div>
 			</div>
 		)
@@ -78,8 +78,9 @@ const statement = latex && (latex.body.length > 0 || latex.vars?.length || latex
 				<h4>Fields</h4>
 				{fields.map((f) => (
 					<div class:list={['member', { inherited: !f.isDirect }]} id={f.isDirect ? f.name : undefined}>
+						{f.doc && f.latex && f.isDirect && <Markdown markdown={f.doc} scope={decl.name} headingShift={4} class="doc-comment" />}
 						{f.latex && f.isDirect ? <div class="member-statement">{f.latex.body.map((tex, i) => <>{i > 0 && ' and '}<Latex tex={tex} /></>)}</div> : <Signature args={f.args} type={f.type}>{f.isDirect ? <span class="member-name">{relativeName(f.name, decl.name)}</span> : <a class="member-name" href={constUrl(f.name)} title={`Inherited: ${f.name}`}>{relativeName(f.name, namespaces(f.name)[0])}</a>}</Signature>}
-						{f.doc && <Markdown markdown={f.doc} scope={decl.name} headingShift={4} />}
+						{f.doc && !(f.latex && f.isDirect) && <Markdown markdown={f.doc} scope={decl.name} headingShift={4} class="doc-comment" />}
 					</div>
 				))}
 			</div>
@@ -93,7 +94,7 @@ const statement = latex && (latex.body.length > 0 || latex.vars?.length || latex
 				{decl.ctors.map((c) => (
 					<div class="member" id={c.name}>
 						<Signature args={c.args} type={c.type}><span class="member-name">{relativeName(c.name, decl.name)}</span></Signature>
-						{c.doc && <Markdown markdown={c.doc} scope={decl.name} headingShift={4} />}
+						{c.doc && <Markdown markdown={c.doc} scope={decl.name} headingShift={4} class="doc-comment" />}
 					</div>
 				))}
 			</div>

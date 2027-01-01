@@ -29,13 +29,13 @@ elab "#tex " bs:bracketedBinder* " => " e:term : command =>
 #guard_msgs in #tex (a b : ℝ) (f : ℝ → ℝ) => {x | x ∈ Set.Ioo a b ∧ f x = 0}
 
 /-! Quantifiers: bounds, grouping and scope -/
-/-- info: \forall x \in s,\ 0 < x -/
+/-- info: \forall\, x \in s,\ 0 < x -/
 #guard_msgs in #tex (s : Set ℝ) => ∀ x ∈ s, 0 < x
-/-- info: \exists x \in s,\ 0 < x -/
+/-- info: \exists\, x \in s,\ 0 < x -/
 #guard_msgs in #tex (s : Set ℝ) => ∃ x ∈ s, 0 < x
-/-- info: \forall x, y \in \mathbb{R},\ x < y -/
+/-- info: \forall\, x, y \in \mathbb{R},\ x < y -/
 #guard_msgs in #tex => ∀ x y : ℝ, x < y
-/-- info: (\forall x \in \mathbb{R},\ 0 < x) \ \text{and}\  p -/
+/-- info: (\forall\, x \in \mathbb{R},\ 0 < x) \ \text{and}\  p -/
 #guard_msgs in #tex (p : Prop) => (∀ x : ℝ, 0 < x) ∧ p
 /-- info: (p \implies q) \implies r -/
 #guard_msgs in #tex (p q r : Prop) => (p → q) → r
@@ -51,7 +51,7 @@ elab "#tex " bs:bracketedBinder* " => " e:term : command =>
 /-! Sequences and names -/
 /-- info: X_{k}(x) -/
 #guard_msgs in #tex (Xₙ : ℕ → ℝ → ℝ) (k : ℕ) (x : ℝ) => Xₙ k x
-/-- info: (X_{n})_{n} -/
+/-- info: \{X_{n}\}_{n \in \mathbb{N}} -/
 #guard_msgs in #tex (Xₙ : ℕ → ℝ → ℝ) => Xₙ
 /-- info: X_{n}(x) -/
 #guard_msgs in #tex (Xₙ : ℝ → ℝ) (x : ℝ) => Xₙ x
@@ -59,9 +59,9 @@ elab "#tex " bs:bracketedBinder* " => " e:term : command =>
 #guard_msgs in #tex (u₁ : ℕ → ℝ) (k : ℕ) => u₁ k
 
 /-! Calculus -/
-/-- info: \int_{a}^{b} f(x) \cdot g(x)\,dx -/
+/-- info: \mathop{\displaystyle\int\limits_{a}^{b}} f(x) \cdot g(x)\,dx -/
 #guard_msgs in #tex (f g : ℝ → ℝ) (a b : ℝ) => ∫ x in a..b, f x * g x
-/-- info: \left(\int_{a}^{b} (f(x) + g(x))\,dx\right) \cdot c -/
+/-- info: \left(\mathop{\displaystyle\int\limits_{a}^{b}} (f(x) + g(x))\,dx\right) \cdot c -/
 #guard_msgs in #tex (f g : ℝ → ℝ) (a b c : ℝ) => (∫ x in a..b, f x + g x) * c
 /-- info: f''(x) -/
 #guard_msgs in #tex (f : ℝ → ℝ) (x : ℝ) => deriv (deriv f) x

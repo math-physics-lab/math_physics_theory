@@ -75,14 +75,14 @@ def isSequence (name : String) (type : Expr) : MetaM Bool := do
   return type.isForall && type.bindingDomain!.isConstOf ``Nat
 
 /-- The symbol for `name : type` applied to `args`. For a sequence `Xₙ`, the first argument
-replaces the index, `X_k(x)`, and the sequence itself is `(X_n)_n`. -/
+replaces the index, `X_k(x)`, and the sequence itself is `{X_n}_{n ∈ ℕ}`. -/
 def symbolApp (name : String) (type : Expr) (subs : List String) (args : Array Expr) :
     LatexPrinterM LatexData := do
   if ← isSequence name type then
     let (base, index) := splitSubscript name
     if h : 0 < args.size then
       return applyTo (symbol base (subs ++ [← tex args[0]])) (← (args.extract 1 args.size).mapM latexPP)
-    return .atomString ("(" ++ (symbol base (subs ++ [index])).latex.1 ++ ")_{" ++ index ++ "}")
+    return .atomString ("\\{" ++ (symbol base (subs ++ [index])).latex.1 ++ "\\}_{" ++ index ++ " \\in \\mathbb{N}}")
   return applyTo (symbol name subs) (← args.mapM latexPP)
 
 latex_pp_rules (kind := fvar)
@@ -124,8 +124,9 @@ def memOf? (x : Expr) (p : Expr) : Option Expr :=
     if y == x && !s.containsFVar x.fvarId! then some s else none
   | _ => none
 
+/-- `q dom, body`. TeX ignores the space after `\exists`, so `\,` adds a visible one. -/
 def quantifier (q : String) (dom : LatexData) (body : LatexData) : LatexData :=
-  (q ++ " " ++ dom ++ ",\\ " ++ body).resetBP (.Infinity) (.NonAssoc 0)
+  (q ++ "\\, " ++ dom ++ ",\\ " ++ body).resetBP (.Infinity) (.NonAssoc 0)
 
 /-- `∀`, with `∀ x ∈ s` for bounded quantifiers and equal types grouped. -/
 partial def forallTex (e : Expr) (names : Array String := #[]) : LatexPrinterM LatexData := do
@@ -311,18 +312,19 @@ latex_pp_app_rules (const := Finset.sum)
 
 /-! ### Calculus -/
 
-/-- Integrals end with `dx`, so they only need parentheses inside products. -/
+/-- Integrals end with `dx`, so they only need parentheses inside products. `\displaystyle` keeps the
+sign full size in fractions and running text; `\mathop` limits it to the sign. -/
 def integralTex (sign : String) (f : Expr) (measure : String → LatexPrinterM String) :
     LatexPrinterM LatexData :=
   withBindingBodyUnusedName' f `x fun name body => do
     let body := ((← latexPP body.headBeta).protect 65).latex.1
     let d ← measure (nameTex name)
-    return (LatexData.atomString (sign ++ " " ++ body ++ "\\," ++ d)).bigger 1
+    return (LatexData.atomString ("\\mathop{\\displaystyle" ++ sign ++ "} " ++ body ++ "\\," ++ d)).bigger 1
       |>.resetBP .Infinity (.NonAssoc 70)
 
 latex_pp_app_rules (const := intervalIntegral)
   | _, #[_, _, _, f, a, b, mkAppN (.const ``MeasureTheory.MeasureSpace.volume _) #[_, _]] => do
-    integralTex ("\\int_{" ++ (← tex a) ++ "}^{" ++ (← tex b) ++ "}") f fun x => return "d" ++ x
+    integralTex ("\\int\\limits_{" ++ (← tex a) ++ "}^{" ++ (← tex b) ++ "}") f fun x => return "d" ++ x
 latex_pp_app_rules (const := MeasureTheory.integral)
   | _, #[_, _, _, _, _, μ, f] =>
     integralTex "\\int" f fun x => return "d" ++ (← tex μ) ++ "(" ++ x ++ ")"
