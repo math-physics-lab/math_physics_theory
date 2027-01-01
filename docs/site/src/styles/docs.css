@@ -1,7 +1,6 @@
 /* Docs-specific styles, built on the blog's tokens in global.css. */
 
 :root {
-	--bg-page: #bfe3c6; /* TEMPORARY: to tell the PR preview from main; revert before merging. */
 	--mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 	--sidebar-width: 260px;
 	/* Accent colour of each declaration kind. */
