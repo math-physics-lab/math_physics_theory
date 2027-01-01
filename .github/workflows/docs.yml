@@ -3,22 +3,23 @@ name: Docs
 on:
   push:
     branches: [main]
-  # Build (but don't deploy) on PRs, so a broken docs build is caught before merge.
+  # PRs get a preview at `pr-preview/pr-<number>/`, removed when they close.
   pull_request:
+    types: [opened, reopened, synchronize, closed]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # push to gh-pages
+  pull-requests: write # comment the preview link
 
-# Deployments share one group so an in-progress one finishes and only the newest
-# queued one runs. PR builds get a group per PR and cancel superseded runs.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: docs-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     name: Build docs
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -53,33 +54,31 @@ jobs:
       - name: Type-check site
         working-directory: docs/site
         run: npm run check
-      - if: github.event_name != 'pull_request'
-        id: pages
-        uses: actions/configure-pages@v5
       - name: Build site
         working-directory: docs/site
         env:
-          # Empty on PRs, where the site isn't deployed.
-          DOCS_SITE: ${{ steps.pages.outputs.origin }}
-          DOCS_BASE: ${{ steps.pages.outputs.base_path }}
+          DOCS_SITE: https://${{ github.repository_owner }}.github.io
+          DOCS_BASE: /${{ github.event.repository.name }}/${{ github.event.number && format('pr-preview/pr-{0}', github.event.number) }}
         run: npm run build
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v4
+      - name: Deploy main
+        if: github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: docs/site/dist
+          folder: docs/site/dist
+          clean-exclude: pr-preview
+          force: false
+      - name: Deploy PR preview
+        # PRs from forks have a read-only token.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: docs/site/dist
+          qr-code: false
 
-  deploy:
-    name: Deploy to GitHub Pages
-    if: github.event_name != 'pull_request'
-    needs: build
+  remove-preview:
+    name: Remove PR preview
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v5
+      - uses: rossjrw/pr-preview-action@v1
