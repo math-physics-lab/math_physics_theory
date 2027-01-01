@@ -81,4 +81,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # On a `closed` event the action removes the preview instead of deploying it: it
+      # replaces `pr-preview/pr-<number>/` on `gh-pages` with an empty folder and pushes.
       - uses: rossjrw/pr-preview-action@v1
