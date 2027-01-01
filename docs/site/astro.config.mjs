@@ -6,5 +6,6 @@ export default defineConfig({
 	site: process.env.DOCS_SITE || undefined,
 	base: process.env.DOCS_BASE || '/',
 	trailingSlash: 'always',
-	build: { format: 'directory' },
+	// GitHub Pages (Jekyll) skips folders starting with `_`, like the default `_astro`.
+	build: { format: 'directory', assets: 'assets' },
 });
